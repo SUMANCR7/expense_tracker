@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/features/transactions/domain/entities/transaction_entity.dart';
 
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
@@ -32,13 +33,28 @@ class _TransactionListState extends State<TransactionList> {
             itemBuilder: (context, index) {
               final transaction = state.transactions[index];
 
+              final isIncome = transaction.type == TransactionType.income;
+              final transactionIcon = isIncome
+              ? Icons.arrow_downward : Icons.arrow_upward;
+
               return ListTile(
+                leading: Icon(
+                  transactionIcon,
+                  color: isIncome ? Colors.green : Colors.red,
+                ),
                 title: Text(transaction.title),
                 subtitle: Text(transaction.category),
+
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${transaction.amount}'),
+                   // Text('${transaction.amount}'),
+                    Text( '${ transaction.type == TransactionType.income
+                    ? '+' : '-'} ${ transaction.amount}', style: TextStyle(
+                      color: transaction.type == TransactionType.income
+                          ? Colors.green : Colors.red
+                    ),
+                    ),
 
                     IconButton(
                       onPressed: () async {
