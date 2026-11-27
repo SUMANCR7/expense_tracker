@@ -9,7 +9,7 @@ class AddTransaction {
    required this.repository,
 });
 
-  Future<int> call (TransactionEntity) async {
+  Future<int> call (TransactionEntity transaction) async {
     return await repository.insertTransaction(transaction);
   }
 

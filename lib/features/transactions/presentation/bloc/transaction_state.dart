@@ -1,12 +1,13 @@
 
 import 'package:equatable/equatable.dart';
 import 'package:money_tracker/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:money_tracker/features/transactions/domain/entities/transaction_summary.dart';
 
 abstract class TransactionState extends Equatable{
   const TransactionState();
 
   @override
-  List<Object?> get props => [transaction];
+  List<Object?> get props => [];
 
 }
 class TransactionInitial extends TransactionState{}
@@ -32,8 +33,13 @@ class TransactionFailure extends TransactionState{
 
 class TransactionsLoaded extends TransactionState{
   final List<TransactionEntity> transactions;
+  final TransactionSummary summary;
 
-  const TransactionsLoaded(this.transactions);
+  const TransactionsLoaded({
+    required this.transactions,
+    required this.summary,
+});
   @override
-  List<Object?> get props => [transaction];
+  List<Object?> get props => [transactions, summary];
 }
+

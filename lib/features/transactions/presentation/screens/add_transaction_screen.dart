@@ -28,11 +28,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   // Save Transaction Method
   void saveTransaction() {
+
+    print('SAVE BUTTON CLICKED');
+    print('Selected Type: $selectedType');
+
     if(_isSubmitting) return;
 
     final title = titleController.text.trim();
     final amount = double.tryParse(amountController.text.trim());
     final category = categoryController.text.trim();
+
+    print('Title: $title');
+    print('Amount: $amount');
+    print('Category: $category');
 
     // Validation
     if (title.isEmpty ||
@@ -57,6 +65,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       category: category,
       date: DateTime.now(),
     );
+
+
 setState(() {
   _isSubmitting = true;
 });
@@ -180,8 +190,11 @@ setState(() {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: isLoading ? null : saveTransaction,
-
+                    //onPressed: isLoading ? null : saveTransaction,
+onPressed: (){
+  print('BUTTON PRESSED');
+  saveTransaction();
+},
                     child: isLoading
                         ? const SizedBox(
                       height: 20,

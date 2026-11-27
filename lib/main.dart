@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/features/transactions/domain/usecases/calculate_transaction_summary.dart';
 import 'package:money_tracker/features/transactions/domain/usecases/delete_transaction.dart';
 import 'package:money_tracker/features/transactions/domain/usecases/get_transactions.dart';
 import 'package:money_tracker/features/transactions/domain/usecases/update_transaction.dart';
@@ -30,6 +31,8 @@ void main() {
 
   final updateTransaction = UpdateTransaction(repository: repository,);
 
+  final calculateTransactionSummary = CalculateTransactionSummary();
+
   runApp(
     BlocProvider(
       create: (_) => TransactionBloc(
@@ -37,6 +40,7 @@ void main() {
         getTransactions: getTransactions,
         updateTransaction: updateTransaction,
         deleteTransaction: DeleteTransaction(repository: repository),
+        calculateTransactionSummary: calculateTransactionSummary,
       ),
       child: const MyApp(),
     ),
