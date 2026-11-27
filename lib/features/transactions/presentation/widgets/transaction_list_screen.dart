@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_tracker/features/transactions/domain/entities/transaction_entity.dart';
 
@@ -34,6 +35,7 @@ class _TransactionListState extends State<TransactionList> {
               final transaction = state.transactions[index];
 
               final isIncome = transaction.type == TransactionType.income;
+              final formattedAmount = NumberFormat('#,##0.00').format(transaction.amount);
               final transactionIcon = isIncome
               ? Icons.arrow_downward : Icons.arrow_upward;
 
@@ -43,16 +45,16 @@ class _TransactionListState extends State<TransactionList> {
                   color: isIncome ? Colors.green : Colors.red,
                 ),
                 title: Text(transaction.title),
-                subtitle: Text(transaction.category),
+                subtitle: Text('${transaction.category} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}'),
 
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                    // Text('${transaction.amount}'),
                     Text( '${ transaction.type == TransactionType.income
-                    ? '+' : '-'} ${ transaction.amount}', style: TextStyle(
+                    ? '+' : '-'} $formattedAmount', style: TextStyle(
                       color: transaction.type == TransactionType.income
-                          ? Colors.green : Colors.red
+                          ? Colors.green : Colors.red, fontWeight: .bold
                     ),
                     ),
 
