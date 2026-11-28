@@ -17,6 +17,8 @@ class TransactionList extends StatefulWidget {
 }
 
 class _TransactionListState extends State<TransactionList> {
+  DateTime? selectedMonth;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TransactionBloc, TransactionState>(
@@ -30,96 +32,166 @@ class _TransactionListState extends State<TransactionList> {
             return const Center(child: Text('No transactions found'));
           }
 
-          return ListView.builder(
-            itemCount: state.transactions.length,
-            itemBuilder: (context, index) {
-              final transaction = state.transactions[index];
+          final filteredTransactions = selectedMonth == null
+              ? state.transactions
+              : state.transactions.where((transaction) {
+                  return transaction.date.year == selectedMonth!.year &&
+                      transaction.date.month == selectedMonth!.month;
+                }).toList();
 
-              final isIncome = transaction.type == TransactionType.income;
-              final formattedAmount = NumberFormat('#,##0.00').format(transaction.amount);
-              final transactionIcon = isIncome
-              ? Icons.arrow_downward : Icons.arrow_upward;
-
-              return ListTile(
-                onTap: (){
-                  Navigator.push(
-                      context, MaterialPageRoute(
-                      builder: (_)=> TransactionDetailsScreen(transaction: transaction,)));
-                },
-                leading: Icon(
-                  transactionIcon,
-                  color: isIncome ? Colors.green : Colors.red,
-                ),
-                title: Text(transaction.title),
-                subtitle: Text('${transaction.category} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}'),
-
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
                   children: [
-                   // Text('${transaction.amount}'),
-                    Text( '${ transaction.type == TransactionType.income
-                    ? '+' : '-'} $formattedAmount', style: TextStyle(
-                      color: transaction.type == TransactionType.income
-                          ? Colors.green : Colors.red, fontWeight: .bold
+                    Expanded(
+                      child: Text(
+                        selectedMonth == null
+                            ? 'All Transactions'
+                            : '${selectedMonth!.month}/ ${selectedMonth!.year}',
+                      ),
                     ),
-                    ),
-
-                    IconButton(
+                    TextButton(
                       onPressed: () async {
-                        await Navigator.push<bool>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                EditTransactionScreen(transaction: transaction),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.edit),
-                    ),
-                    SizedBox(width: 5),
-                    IconButton(
-                      onPressed: () async {
-                        final shouldDelete = await showDialog<bool>(
+                        final pickedDate = await showDatePicker(
                           context: context,
-                          builder: (dialogContext) {
-                            return AlertDialog(
-                              title: Text('Delete Transaction?'),
-                              content: Text(
-                                'Are you sure you want to delete this transactions?',
-                              ),
-
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(dialogContext, false);
-                                  },
-                                  child: Text('Cancel'),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(dialogContext, true);
-                                  },
-                                  child: Text(
-                                    'Delete',
-                                    style: TextStyle(color: Colors.red),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                          initialDate: selectedMonth ?? DateTime.now(),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2040),
                         );
-                        if(shouldDelete == true && context.mounted){
-                          context.read<TransactionBloc>().add(
-                            DeleteTransactionEvent(transaction.id!),
-                          );
+
+                        if (pickedDate != null) {
+                          setState(() {
+                            selectedMonth = DateTime(
+                              pickedDate.year,
+                              pickedDate.month,
+                            );
+                          });
                         }
                       },
-                      icon: Icon(Icons.delete, color: Colors.red),
+                      child: Text('Select Month'),
+                    ),
+
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          selectedMonth = null;
+                        });
+                      },
+                      child: Text('All'),
                     ),
                   ],
                 ),
-              );
-            },
+              ),
+
+              Expanded(
+                child: ListView.builder(
+                  itemCount: filteredTransactions.length,
+                  itemBuilder: (context, index) {
+                    final transaction = filteredTransactions[index];
+
+                    final isIncome = transaction.type == TransactionType.income;
+                    final formattedAmount = NumberFormat('#,##0.00')
+                        .format(transaction.amount);
+                    final transactionIcon = isIncome
+                        ? Icons.arrow_downward
+                        : Icons.arrow_upward;
+
+                    return ListTile(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => TransactionDetailsScreen(
+                              transaction: transaction,
+                            ),
+                          ),
+                        );
+                      },
+                      leading: Icon(
+                        transactionIcon,
+                        color: isIncome ? Colors.green : Colors.red,
+                      ),
+                      title: Text(transaction.title),
+                      subtitle: Text(
+                        '${transaction.category} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
+                      ),
+
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Text('${transaction.amount}'),
+                          Text(
+                            '${transaction.type == TransactionType.income ? '+' : '-'} $formattedAmount',
+                            style: TextStyle(
+                              color: transaction.type == TransactionType.income
+                                  ? Colors.green
+                                  : Colors.red,
+                              fontWeight: .bold,
+                            ),
+                          ),
+
+                          IconButton(
+                            onPressed: () async {
+                              await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => EditTransactionScreen(
+                                    transaction: transaction,
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.edit),
+                          ),
+                          SizedBox(width: 5),
+                          IconButton(
+                            onPressed: () async {
+                              final shouldDelete = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return AlertDialog(
+                                    title: Text('Delete Transaction?'),
+                                    content: Text(
+                                      'Are you sure you want to delete this transactions?',
+                                    ),
+
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(dialogContext, false);
+                                        },
+                                        child: Text('Cancel'),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(dialogContext, true);
+                                        },
+                                        child: Text(
+                                          'Delete',
+                                          style: TextStyle(color: Colors.red),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                              if (shouldDelete == true && context.mounted) {
+                                context.read<TransactionBloc>().add(
+                                  DeleteTransactionEvent(transaction.id!),
+                                );
+                              }
+                            },
+                            icon: Icon(Icons.delete, color: Colors.red),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         }
 
