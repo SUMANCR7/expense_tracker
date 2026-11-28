@@ -39,6 +39,20 @@ class _TransactionListState extends State<TransactionList> {
                       transaction.date.month == selectedMonth!.month;
                 }).toList();
 
+          final monthlyIncome = filteredTransactions
+              .where(
+                (transaction) => transaction.type == TransactionType.income,
+              )
+              .fold<double>(0, (sum, transaction) => sum + transaction.amount);
+
+          final monthlyExpense = filteredTransactions
+              .where(
+                (transaction) => transaction.type == TransactionType.expense,
+              )
+              .fold<double>(0, (sum, transaction) => sum + transaction.amount);
+
+          final monthlyBalance = monthlyIncome - monthlyExpense;
+
           return Column(
             children: [
               Padding(
@@ -80,6 +94,71 @@ class _TransactionListState extends State<TransactionList> {
                         });
                       },
                       child: Text('All'),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Monthly Summary card
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text('Income'),
+                              Text(
+                                NumberFormat('#,##0.00').format(monthlyIncome),
+                                style: TextStyle(
+                                  color: Colors.green,
+                                  fontWeight: .bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text('Expense'),
+                              Text(
+                                NumberFormat('#,##0.00').format(monthlyExpense),
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: .bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text('Balance'),
+                              Text(
+                                NumberFormat('#,##0.00').format(monthlyBalance),
+                                style: TextStyle(fontWeight: .bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
