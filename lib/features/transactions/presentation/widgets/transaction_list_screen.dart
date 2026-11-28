@@ -7,6 +7,7 @@ import 'package:money_tracker/features/transactions/presentation/bloc/transactio
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_state.dart';
 import 'package:money_tracker/features/transactions/presentation/screens/edit_transaction_screen.dart';
+import 'package:money_tracker/features/transactions/presentation/screens/transaction_details_screen.dart';
 
 class TransactionList extends StatefulWidget {
   const TransactionList({super.key});
@@ -40,6 +41,11 @@ class _TransactionListState extends State<TransactionList> {
               ? Icons.arrow_downward : Icons.arrow_upward;
 
               return ListTile(
+                onTap: (){
+                  Navigator.push(
+                      context, MaterialPageRoute(
+                      builder: (_)=> TransactionDetailsScreen(transaction: transaction,)));
+                },
                 leading: Icon(
                   transactionIcon,
                   color: isIncome ? Colors.green : Colors.red,
