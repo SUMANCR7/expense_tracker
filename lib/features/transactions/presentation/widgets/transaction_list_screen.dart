@@ -21,7 +21,15 @@ class _TransactionListState extends State<TransactionList> {
   DateTime? selectedMonth;
   String searchQuery = '';
 
+  TransactionType? selectedType;
+
   final TextEditingController searchController = TextEditingController();
+  @override
+  void dispose() {
+    searchController.dispose();
+    // TODO: implement dispose
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,14 +78,20 @@ class _TransactionListState extends State<TransactionList> {
             }
           }
 
-          final displayedTransactions = filteredTransactions.where((transaction){
+          final displayedTransactions = filteredTransactions.where((
+            transaction,
+          ) {
             final query = searchQuery.toLowerCase().trim();
 
-            return transaction.title.toLowerCase().contains(query) ||
-             transaction.category.toLowerCase().contains(query);
+            final matchesSearch =
+                transaction.title.toLowerCase().contains(query) ||
+                transaction.category.toLowerCase().contains(query);
+
+            final matchesType =
+                selectedType == null || transaction.type == selectedType;
+
+            return matchesType && matchesSearch;
           }).toList();
-
-
 
           final categoryColors = [
             Colors.blue,
@@ -136,12 +150,14 @@ class _TransactionListState extends State<TransactionList> {
               ),
 
               // Search Box
-
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: TextField(
                   controller: searchController,
-                  onChanged: (value){
+                  onChanged: (value) {
                     setState(() {
                       searchQuery = value;
                     });
@@ -150,18 +166,62 @@ class _TransactionListState extends State<TransactionList> {
                     hintText: 'Search by title or category',
                     prefixIcon: Icon(Icons.search),
                     suffixIcon: searchQuery.isNotEmpty
-                      ? IconButton(
-                        onPressed: (){
+                        ? IconButton(
+                            onPressed: () {
+                              setState(() {
+                                searchController.clear();
+                                searchQuery = '';
+                              });
+                            },
+                            icon: Icon(Icons.clear),
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Filter UI
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ChoiceChip(
+                        label: Text('All'),
+                        selected: selectedType == null,
+                        onSelected: (_) {
                           setState(() {
-                            searchController.clear();
-                            searchQuery = '';
+                            selectedType = null;
                           });
                         },
-                        icon: Icon(Icons.clear),) : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      )
-                  ),
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: ChoiceChip(
+                        label: Text('Income'),
+                        selected: selectedType == TransactionType.income,
+                        onSelected: (_) {
+                          setState(() {
+                            selectedType = TransactionType.income;
+                          });
+                        },
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text('Expense'),
+                      selected: selectedType == TransactionType.expense,
+                      onSelected: (_) {
+                        setState(() {
+                          selectedType = TransactionType.expense;
+                        });
+                      },
+                    ),
+                  ],
                 ),
               ),
 
@@ -240,7 +300,6 @@ class _TransactionListState extends State<TransactionList> {
                   ),
                 ),
 
-
                 SizedBox(
                   height: 200,
                   child: PieChart(
@@ -309,10 +368,12 @@ class _TransactionListState extends State<TransactionList> {
                   ),
                 ),
 
-                if(displayedTransactions.isEmpty)
+                if (displayedTransactions.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Center(child: Text('No matching transactions found')),
+                    child: Center(
+                      child: Text('No matching transactions found'),
+                    ),
                   ),
 
                 ...displayedTransactions.map((transaction) {
