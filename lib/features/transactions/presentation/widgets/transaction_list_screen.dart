@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:money_tracker/features/transactions/domain/entities/transaction_entity.dart';
 
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
@@ -53,7 +54,30 @@ class _TransactionListState extends State<TransactionList> {
 
           final monthlyBalance = monthlyIncome - monthlyExpense;
 
-          return Column(
+          // Group expenses by category
+          final Map<String, double> categoryExpenses = {};
+
+          for (final transaction in filteredTransactions) {
+            if (transaction.type == TransactionType.expense) {
+              categoryExpenses.update(
+                transaction.category,
+                (existingAmount) => existingAmount + transaction.amount,
+                ifAbsent: () => transaction.amount,
+              );
+            }
+          }
+
+          final categoryColors = [
+            Colors.blue,
+            Colors.orange,
+            Colors.green,
+            Colors.purple,
+            Colors.red,
+            Colors.teal,
+            Colors.pink,
+          ];
+
+          return ListView(
             children: [
               Padding(
                 padding: const EdgeInsets.all(12),
@@ -164,112 +188,190 @@ class _TransactionListState extends State<TransactionList> {
                 ),
               ),
 
-              Expanded(
-                child: ListView.builder(
-                  itemCount: filteredTransactions.length,
-                  itemBuilder: (context, index) {
-                    final transaction = filteredTransactions[index];
+              // Monthly Expense Pie Chart
+              if (categoryExpenses.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Expense by Category',
+                    style: TextStyle(fontSize: 18, fontWeight: .bold),
+                  ),
+                ),
 
-                    final isIncome = transaction.type == TransactionType.income;
-                    final formattedAmount = NumberFormat('#,##0.00')
-                        .format(transaction.amount);
-                    final transactionIcon = isIncome
-                        ? Icons.arrow_downward
-                        : Icons.arrow_upward;
+                //SizedBox(
+                //height: 350,
+                //child: Column(
+                //children: [
+                SizedBox(
+                  height: 200,
+                  child: PieChart(
+                    PieChartData(
+                      sections: categoryExpenses.entries
+                          .toList()
+                          .asMap()
+                          .entries
+                          .map((item) {
+                            final entry = item.value;
 
-                    return ListTile(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => TransactionDetailsScreen(
-                              transaction: transaction,
-                            ),
-                          ),
-                        );
-                      },
-                      leading: Icon(
-                        transactionIcon,
-                        color: isIncome ? Colors.green : Colors.red,
-                      ),
-                      title: Text(transaction.title),
-                      subtitle: Text(
-                        '${transaction.category} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
-                      ),
+                            return PieChartSectionData(
+                              value: entry.value,
+                              title: entry.key,
+                              color:
+                                  categoryColors[item.key %
+                                      categoryColors.length],
+                              radius: 80,
+                              titleStyle: TextStyle(
+                                fontSize: 11,
+                                fontWeight: .bold,
+                                color: Colors.white,
+                              ),
+                            );
+                          })
+                          .toList(),
+                    ),
+                  ),
+                ),
+                // Category Legend
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: categoryExpenses.entries
+                        .toList()
+                        .asMap()
+                        .entries
+                        .map((item) {
+                          final entry = item.value;
 
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Text('${transaction.amount}'),
-                          Text(
-                            '${transaction.type == TransactionType.income ? '+' : '-'} $formattedAmount',
-                            style: TextStyle(
-                              color: transaction.type == TransactionType.income
-                                  ? Colors.green
-                                  : Colors.red,
-                              fontWeight: .bold,
-                            ),
-                          ),
-
-                          IconButton(
-                            onPressed: () async {
-                              await Navigator.push<bool>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => EditTransactionScreen(
-                                    transaction: transaction,
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 14,
+                                  height: 14,
+                                  decoration: BoxDecoration(
+                                    color:
+                                        categoryColors[item.key %
+                                            categoryColors.length],
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                              );
-                            },
-                            icon: const Icon(Icons.edit),
-                          ),
-                          SizedBox(width: 5),
-                          IconButton(
-                            onPressed: () async {
-                              final shouldDelete = await showDialog<bool>(
-                                context: context,
-                                builder: (dialogContext) {
-                                  return AlertDialog(
-                                    title: Text('Delete Transaction?'),
-                                    content: Text(
-                                      'Are you sure you want to delete this transactions?',
-                                    ),
-
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(dialogContext, false);
-                                        },
-                                        child: Text('Cancel'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(dialogContext, true);
-                                        },
-                                        child: Text(
-                                          'Delete',
-                                          style: TextStyle(color: Colors.red),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                              if (shouldDelete == true && context.mounted) {
-                                context.read<TransactionBloc>().add(
-                                  DeleteTransactionEvent(transaction.id!),
-                                );
-                              }
-                            },
-                            icon: Icon(Icons.delete, color: Colors.red),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                                SizedBox(width: 10),
+                                Expanded(child: Text(entry.key)),
+                                Text(
+                                  NumberFormat('#,##0.00').format(entry.value),
+                                  style: TextStyle(fontWeight: .bold),
+                                ),
+                              ],
+                            ),
+                          );
+                        })
+                        .toList(),
+                  ),
                 ),
-              ),
+
+                ...filteredTransactions.map((transaction) {
+                  final isIncome = transaction.type == TransactionType.income;
+
+                  final formattedAmount = NumberFormat('#,##0.00')
+                      .format(transaction.amount);
+
+                  final transactionIcon = isIncome
+                      ? Icons.arrow_downward
+                      : Icons.arrow_upward;
+
+                  return ListTile(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TransactionDetailsScreen(
+                            transaction: transaction,
+                          ),
+                        ),
+                      );
+                    },
+                    leading: Icon(
+                      transactionIcon,
+                      color: isIncome ? Colors.green : Colors.red,
+                    ),
+                    title: Text(transaction.title),
+                    subtitle: Text(
+                      '${transaction.category} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
+                    ),
+
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Text('${transaction.amount}'),
+                        Text(
+                          '${transaction.type == TransactionType.income ? '+' : '-'} $formattedAmount',
+                          style: TextStyle(
+                            color: transaction.type == TransactionType.income
+                                ? Colors.green
+                                : Colors.red,
+                            fontWeight: .bold,
+                          ),
+                        ),
+
+                        IconButton(
+                          onPressed: () async {
+                            await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => EditTransactionScreen(
+                                  transaction: transaction,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.edit),
+                        ),
+                        SizedBox(width: 5),
+                        IconButton(
+                          onPressed: () async {
+                            final shouldDelete = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) {
+                                return AlertDialog(
+                                  title: Text('Delete Transaction?'),
+                                  content: Text(
+                                    'Are you sure you want to delete this transactions?',
+                                  ),
+
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(dialogContext, false);
+                                      },
+                                      child: Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(dialogContext, true);
+                                      },
+                                      child: Text(
+                                        'Delete',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                            if (shouldDelete == true && context.mounted) {
+                              context.read<TransactionBloc>().add(
+                                DeleteTransactionEvent(transaction.id!),
+                              );
+                            }
+                          },
+                          icon: Icon(Icons.delete, color: Colors.red),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
             ],
           );
         }
