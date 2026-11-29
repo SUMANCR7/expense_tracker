@@ -19,6 +19,9 @@ class TransactionList extends StatefulWidget {
 
 class _TransactionListState extends State<TransactionList> {
   DateTime? selectedMonth;
+  String searchQuery = '';
+
+  final TextEditingController searchController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +69,15 @@ class _TransactionListState extends State<TransactionList> {
               );
             }
           }
+
+          final displayedTransactions = filteredTransactions.where((transaction){
+            final query = searchQuery.toLowerCase().trim();
+
+            return transaction.title.toLowerCase().contains(query) ||
+             transaction.category.toLowerCase().contains(query);
+          }).toList();
+
+
 
           final categoryColors = [
             Colors.blue,
@@ -120,6 +132,36 @@ class _TransactionListState extends State<TransactionList> {
                       child: Text('All'),
                     ),
                   ],
+                ),
+              ),
+
+              // Search Box
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: (value){
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search by title or category',
+                    prefixIcon: Icon(Icons.search),
+                    suffixIcon: searchQuery.isNotEmpty
+                      ? IconButton(
+                        onPressed: (){
+                          setState(() {
+                            searchController.clear();
+                            searchQuery = '';
+                          });
+                        },
+                        icon: Icon(Icons.clear),) : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      )
+                  ),
                 ),
               ),
 
@@ -198,10 +240,7 @@ class _TransactionListState extends State<TransactionList> {
                   ),
                 ),
 
-                //SizedBox(
-                //height: 350,
-                //child: Column(
-                //children: [
+
                 SizedBox(
                   height: 200,
                   child: PieChart(
@@ -270,7 +309,13 @@ class _TransactionListState extends State<TransactionList> {
                   ),
                 ),
 
-                ...filteredTransactions.map((transaction) {
+                if(displayedTransactions.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(child: Text('No matching transactions found')),
+                  ),
+
+                ...displayedTransactions.map((transaction) {
                   final isIncome = transaction.type == TransactionType.income;
 
                   final formattedAmount = NumberFormat('#,##0.00')
