@@ -191,14 +191,32 @@ class _BudgetScreenState extends State<BudgetScreen> {
                               
                               Text('${(progress * 100).toStringAsFixed(1)}% used',),
                               if(budgetAmount > 0 &&
+                              monthlyExpense >= budgetAmount * .8 &&
+                              monthlyExpense <= budgetAmount
+                              )
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Center(
+                                    child: Text('Warning! You have used 80% of your budget',
+                                    style: TextStyle(
+                                      color: Colors.orange,
+                                      fontWeight: .bold,
+                                    ),
+                                    ),
+                                  ),
+                                ),
+                              if(budgetAmount > 0 &&
                               monthlyExpense > budgetAmount
                               )
-                                Text('You have exceeded your monthly budget!',
-                                style: TextStyle(
-                                  color: Colors.red,
-                                  fontWeight: .bold,
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text('You have exceeded your monthly budget!',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontWeight: .bold
+                                  ),
+                                  ),
                                 ),
-                                )
 
                             ],
 
