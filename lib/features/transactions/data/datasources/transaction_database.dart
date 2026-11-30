@@ -24,7 +24,7 @@ Future<Database> _initDatabase() async {
 
   return await openDatabase(
     path,
-    version: 1,
+    version: 2,
     onCreate: (db, version) async {
       await db.execute(''' 
        CREATE TABLE transactions (
@@ -36,7 +36,31 @@ Future<Database> _initDatabase() async {
             date TEXT NOT NULL
           )
        ''');
-    }
+
+      await db.execute('''
+      CREATE TABLE budgets(
+      id INTEGER PRIMARY KEY AUTOICREMENR,
+      amount REAL NOT NULL,
+      month INTEGER NOT NULL,
+      year INTEGER NOT NULL,
+      UNIQUE (month, year)''');
+    },
+
+    // Upgrade existing database
+    onUpgrade: (db, oldVersion, newVersion) async {
+      if(oldVersion < 2){
+        await db.execute('''
+        CREATE TABLE budgets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        amount REAL NOT NULL,
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        UNIQUE(month, year)
+        )
+        ''');
+      }
+  }
+
   );
 }
 }
