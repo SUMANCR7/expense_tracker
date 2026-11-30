@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_state.dart';
@@ -26,6 +27,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget build(BuildContext context) {
     return Scaffold(
+
+
+      appBar: AppBar(title: Text('Expense Tracker'), centerTitle: true,
+
+        // Open Budget Screen
+        actions: [
+          IconButton(
+            tooltip: 'Monthly Budget',
+            icon: Icon(Icons.account_balance_wallet),
+              onPressed: (){
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => BudgetScreen()));
+              },
+              ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
            Navigator.push<bool>(
@@ -36,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: const Icon(Icons.add),
       ),
-      appBar: AppBar(title: Text('Expense Tracker'), centerTitle: true),
+
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -59,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: Colors.blue,
                         ),
                       ),
+
                       // Income and Expense
                       Row(
                         children: [
@@ -69,10 +89,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Colors.green,
                             ),
                           ),
-                          SummaryCard(
-                            title: 'Total Expense',
-                            amount: summary.totalExpense,
-                            color: Colors.red,
+                          Expanded(
+                            child: SummaryCard(
+                              title: 'Total Expense',
+                              amount: summary.totalExpense,
+                              color: Colors.red,
+                            ),
                           ),
                         ],
                       ),
