@@ -16,16 +16,15 @@ import '../bloc/budget_bloc.dart';
 class BudgetNotificationListener extends StatefulWidget {
   final Widget child;
 
-  const BudgetNotificationListener({super.key,
-  required this.child,
-  });
+  const BudgetNotificationListener({super.key, required this.child});
 
   @override
   State<BudgetNotificationListener> createState() =>
       _BudgetNotificationListenerState();
 }
 
-class _BudgetNotificationListenerState extends State<BudgetNotificationListener> {
+class _BudgetNotificationListenerState
+    extends State<BudgetNotificationListener> {
   double? _budgetAmount;
   //double? _lastBudgetAmount;
 
@@ -38,7 +37,8 @@ class _BudgetNotificationListenerState extends State<BudgetNotificationListener>
 
   late SharedPreferences _preferences;
 
-  String get _currentMonthKey{
+  // current month
+  String get _currentMonthKey {
     final now = DateTime.now();
     return '${now.year}_${now.month}';
   }
@@ -53,121 +53,95 @@ class _BudgetNotificationListenerState extends State<BudgetNotificationListener>
 
   Future<void> _initializeNotifications() async {
     _preferences = await SharedPreferences.getInstance();
-
-
-
-
-
-
-    _sent80Percent =
-        _preferences.getBool('${_currentMonthKey}_80') ?? false;
-    _sentExceeded =
-        _preferences.getBool('${_currentMonthKey}_100') ?? false;
-
-    print('Saved 80 status: $_sent80Percent');
-    print('Saved 100 status: $_sentExceeded');
+    _sent80Percent = _preferences.getBool('${_currentMonthKey}_80') ?? false;
+    _sentExceeded = _preferences.getBool('${_currentMonthKey}_100') ?? false;
 
     _isInitialized = true;
 
-    if(!mounted) return;
+    if (!mounted) return;
 
     final now = DateTime.now();
 
     context.read<BudgetBloc>().add(
-      GetBudgetEvent(
-          month: now.month,
-          year: now.year)
+      GetBudgetEvent(month: now.month, year: now.year),
     );
   }
 
- Future <void> _checkBudget() async {
-
-    if(!_isInitialized) return ;
+  // Check Budget method
+  Future<void> _checkBudget() async {
+    if (!_isInitialized) return;
 
     final budget = _budgetAmount;
 
-    if(budget == null || budget <= 0){
+    if (budget == null || budget <= 0) {
       return;
     }
     final now = DateTime.now();
 
     final monthlyExpense = _transactions
-    .where((transaction){
-      return transaction.type == TransactionType.expense &&
-      transaction.date.month == now.month &&
-      transaction.date.year == now.year;
-    }).fold<double>(
-      0,
-        (sum,transaction) => sum + transaction.amount,
-    );
+        .where((transaction) {
+          return transaction.type == TransactionType.expense &&
+              transaction.date.month == now.month &&
+              transaction.date.year == now.year;
+        })
+        .fold<double>(0, (sum, transaction) => sum + transaction.amount);
 
-    // DEBUG PRINTS
-    print('Budget: $budget');
-    print('Monthly Expense: $monthlyExpense');
-    print('80% Sent: $_sent80Percent');
-    print('Initialized: $_isInitialized');
+    // Notification condition
+    if (monthlyExpense > budget && !_sentExceeded) {
+      await NotificationService.showNotification(
+        id: 100,
+        title: 'Budget Exceeded',
+        body: 'You have exceeded your monthly budget',
+      );
 
-
-// Notification condition
-    if(monthlyExpense > budget && !_sentExceeded){
       _sentExceeded = true;
       _sent80Percent = true;
 
       await _preferences.setBool('${_currentMonthKey}_80', true);
       await _preferences.setBool('${_currentMonthKey}_100', true);
 
-
-       await NotificationService.showNotification(
-            id: 100,
-            title: 'Budget Exceeded!',
-            body: 'You have exceeded your monthly budget.',);
-
-    }else if (monthlyExpense >= budget * 0.8 &&
-    !_sent80Percent ){
+      await NotificationService.showNotification(
+        id: 100,
+        title: 'Budget Exceeded!',
+        body: 'You have exceeded your monthly budget.',
+      );
+    } else if (monthlyExpense >= budget * 0.8 && !_sent80Percent) {
       _sent80Percent = true;
 
       await _preferences.setBool('${_currentMonthKey}_80', true);
 
-      print('80% CONDITION MATCHED!');
-
-     await   NotificationService.showNotification(
-            id: 80,
-            title: 'Budget Warning',
-            body: 'You have used 80% of your monthly budget.');
-
-      print('80% NOTIFICATION CALLED!');
-
+      await NotificationService.showNotification(
+        id: 80,
+        title: 'Budget Warning',
+        body: 'You have used 80% of your monthly budget.',
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
-        listeners: [
-          BlocListener<BudgetBloc, BudgetState>(
-              listener: (context, state){
-                if(state is BudgetLoaded){
-                  final newAmount = state.budget?.amount;
+      listeners: [
+        BlocListener<BudgetBloc, BudgetState>(
+          listener: (context, state) {
+            if (state is BudgetLoaded) {
+              final newAmount = state.budget?.amount;
 
-                  // if(newAmount != _lastBudgetAmount){
-                  //   _sent80Percent = false;
-                  //   _sentExceeded = false;
-                  //   _lastBudgetAmount = newAmount;
-                  // }
-
-                  _budgetAmount = newAmount;
-                unawaited(_checkBudget()) ;
-                }
-              },
-              ),
-          BlocListener<TransactionBloc, TransactionState>(
-              listener: (context, state){
-                if(state is TransactionsLoaded){
-                  _transactions = state.transactions;
-                  unawaited(_checkBudget()) ;
-                }
-              })
-        ],
-        child: widget.child,);
+              _budgetAmount = newAmount;
+              unawaited(_checkBudget());
+            }
+          },
+        ),
+        BlocListener<TransactionBloc, TransactionState>(
+          listener: (context, state) {
+            if (state is TransactionsLoaded) {
+              _transactions = state.transactions;
+              unawaited(_checkBudget());
+            }
+          },
+        ),
+      ],
+      child: widget.child,
+    );
   }
 }
