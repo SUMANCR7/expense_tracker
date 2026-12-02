@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/core/services/notification_service.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
@@ -27,31 +28,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget build(BuildContext context) {
     return Scaffold(
-
-
-      appBar: AppBar(title: Text('Expense Tracker'), centerTitle: true,
+      appBar: AppBar(
+        title: Text('Expense Tracker'),
+        centerTitle: true,
 
         // Open Budget Screen
         actions: [
           IconButton(
             tooltip: 'Monthly Budget',
             icon: Icon(Icons.account_balance_wallet),
-              onPressed: (){
+            onPressed: () {
               Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => BudgetScreen()));
-              },
-              ),
+                context,
+                MaterialPageRoute(builder: (_) => BudgetScreen()),
+              );
+            },
+          ),
+          // Test Notification
+          IconButton(
+            tooltip: 'Test Notification',
+            icon: Icon(Icons.notifications),
+
+            onPressed: () {
+              NotificationService.showNotification(
+                id: 1,
+                title: 'Test Notification',
+                body: 'Your notification system is working!',
+              );
+            },
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-           Navigator.push<bool>(
+          Navigator.push<bool>(
             context,
             MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
           );
-
         },
         child: const Icon(Icons.add),
       ),
