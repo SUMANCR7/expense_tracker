@@ -1,5 +1,8 @@
+
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/core/services/csv_export_service.dart';
 import 'package:money_tracker/core/services/notification_service.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
@@ -7,6 +10,7 @@ import 'package:money_tracker/features/transactions/presentation/bloc/transactio
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_state.dart';
 import 'package:money_tracker/features/transactions/presentation/widgets/summary_card.dart';
 import 'package:money_tracker/features/transactions/presentation/widgets/transaction_list_screen.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'add_transaction_screen.dart';
 
@@ -26,6 +30,46 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<TransactionBloc>().add(LoadTransactionsEvent());
   }
 
+  Future<void> _exportTransactions() async {
+    final state = context.read<TransactionBloc>().state;
+
+    if(state is! TransactionsLoaded){
+      return;
+    }
+
+    try{
+      final filePath = await CsvExportService()
+      .exportTransactions(state.transactions);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          title: 'Export Transaction',
+          text: 'My Expense Tracker transactions',
+          files: [
+            XFile(filePath),
+          ]
+        )
+      );
+
+      if(!mounted) return;
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('CSV exported successfully: $filePath'),),
+      );
+    }catch (e,stackTrace) {
+      debugPrint('EXPORT ERROR: $e');
+      debugPrint('STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Export failed: $e'),)
+      );
+    }
+  }
+
+
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -34,6 +78,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Open Budget Screen
         actions: [
+
+          IconButton(
+              tooltip: 'Export Transaction',
+              onPressed: _exportTransactions,
+              icon: Icon(Icons.file_download)),
+
           IconButton(
             tooltip: 'Monthly Budget',
             icon: Icon(Icons.account_balance_wallet),
