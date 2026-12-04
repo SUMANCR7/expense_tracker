@@ -1,9 +1,10 @@
-
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_tracker/core/services/csv_export_service.dart';
 import 'package:money_tracker/core/services/notification_service.dart';
+import 'package:money_tracker/core/services/pdf_export_service.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
@@ -33,42 +34,69 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _exportTransactions() async {
     final state = context.read<TransactionBloc>().state;
 
-    if(state is! TransactionsLoaded){
+    if (state is! TransactionsLoaded) {
       return;
     }
 
-    try{
-      final filePath = await CsvExportService()
-      .exportTransactions(state.transactions);
+    try {
+      final filePath = await CsvExportService().exportTransactions(
+        state.transactions,
+      );
 
       await SharePlus.instance.share(
         ShareParams(
           title: 'Export Transaction',
           text: 'My Expense Tracker transactions',
-          files: [
-            XFile(filePath),
-          ]
-        )
+          files: [XFile(filePath)],
+        ),
       );
 
-      if(!mounted) return;
-      
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('CSV exported successfully: $filePath'),),
+        SnackBar(content: Text('CSV exported successfully: $filePath')),
       );
-    }catch (e,stackTrace) {
+    } catch (e, stackTrace) {
       debugPrint('EXPORT ERROR: $e');
       debugPrint('STACK TRACE: $stackTrace');
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Export failed: $e'),)
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Export failed: $e')));
     }
   }
 
+  Future<void> _exportPdfReport() async {
+    final state = context.read<TransactionBloc>().state;
 
+    if (state is! TransactionsLoaded) {
+      return;
+    }
+    try {
+      final filePath = await PdfExportService().exportTransactions(
+        state.transactions,
+      );
+
+      if (!mounted) return;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          title: 'Expense Tracker PDF Report',
+          text: 'My Expense Tracker Report',
+          files: [XFile(filePath)],
+        ),
+      );
+    } catch (e, stackTrace) {
+      debugPrint('PDF EXPORT ERROR: $e');
+      debugPrint('PDF EXPORT STACK: $stackTrace');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('PDF export failed: $e')));
+    }
+  }
 
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,11 +107,20 @@ class _HomeScreenState extends State<HomeScreen> {
         // Open Budget Screen
         actions: [
 
+          // CSV File
           IconButton(
-              tooltip: 'Export Transaction',
-              onPressed: _exportTransactions,
-              icon: Icon(Icons.file_download)),
+            tooltip: 'Export Transaction',
+            onPressed: _exportTransactions,
+            icon: Icon(Icons.file_download),
+          ),
 
+          // PDF file
+          IconButton(
+              tooltip: 'Export PDF Report',
+              onPressed: _exportPdfReport,
+              icon: Icon(Icons.picture_as_pdf)),
+
+          // Monthly budget
           IconButton(
             tooltip: 'Monthly Budget',
             icon: Icon(Icons.account_balance_wallet),
@@ -94,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
+
           // Test Notification
           IconButton(
             tooltip: 'Test Notification',
