@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_tracker/core/services/csv_export_service.dart';
 import 'package:money_tracker/core/services/notification_service.dart';
 import 'package:money_tracker/core/services/pdf_export_service.dart';
+import 'package:money_tracker/features/app_lock/presentation/screens/pin_setup_screen.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
@@ -106,7 +107,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Open Budget Screen
         actions: [
-
           // CSV File
           IconButton(
             tooltip: 'Export Transaction',
@@ -116,9 +116,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // PDF file
           IconButton(
-              tooltip: 'Export PDF Report',
-              onPressed: _exportPdfReport,
-              icon: Icon(Icons.picture_as_pdf)),
+            tooltip: 'Export PDF Report',
+            onPressed: _exportPdfReport,
+            icon: Icon(Icons.picture_as_pdf),
+          ),
 
           // Monthly budget
           IconButton(
@@ -130,6 +131,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 MaterialPageRoute(builder: (_) => BudgetScreen()),
               );
             },
+          ),
+
+          // App Lock Setup
+          IconButton(
+            tooltip: 'Setup App Lock',
+
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => PinSetupScreen()),
+              );
+            },
+            icon: Icon(Icons.lock_outline),
           ),
 
           // Test Notification

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:money_tracker/features/app_lock/presentation/screens/app_lock_gate.dart';
 import 'package:money_tracker/features/budget/data/datasources/budget_local_data_source.dart';
 import 'package:money_tracker/features/budget/data/repositories/budget_repository_impl.dart';
 import 'package:money_tracker/features/budget/domain/usecases/get_budget_by_month.dart';
@@ -92,7 +93,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: HomeScreen(),
+      home: AppLockGate(),
     );
   }
 }

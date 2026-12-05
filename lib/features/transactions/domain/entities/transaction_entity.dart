@@ -36,19 +36,19 @@ class TransactionEntity extends Equatable{
 }
 
 
-final transaction = TransactionEntity(
-  title: 'Monthly Salary',
-  amount: 30000,
-  type: TransactionType.income,
-  category: 'Salary',
-  date: DateTime.now(),
-);
-
-final transaction_1 = TransactionEntity(
-    title: 'Lunch',
-    amount: 250,
-    type: TransactionType.expense,
-    category: 'Food',
-    date: DateTime.now(),
-);
+// final transaction = TransactionEntity(
+//   title: 'Monthly Salary',
+//   amount: 30000,
+//   type: TransactionType.income,
+//   category: 'Salary',
+//   date: DateTime.now(),
+// );
+//
+// final transaction_1 = TransactionEntity(
+//     title: 'Lunch',
+//     amount: 250,
+//     type: TransactionType.expense,
+//     category: 'Food',
+//     date: DateTime.now(),
+// );
 
