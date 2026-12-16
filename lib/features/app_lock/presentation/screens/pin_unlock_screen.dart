@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:money_tracker/core/services/biometric_service.dart';
 import 'package:money_tracker/core/services/pin_service.dart';
 
 class PinUnlockScreen extends StatefulWidget {
@@ -11,6 +12,56 @@ class PinUnlockScreen extends StatefulWidget {
 
 class _PinUnlockScreenState extends State<PinUnlockScreen> {
   final _pinController = TextEditingController();
+  final BiometricService _biometricService = BiometricService();
+
+  bool _isBiometricAvailable = false;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _checkBiometricAvailability();
+  }
+
+  Future<void> _checkBiometricAvailability() async {
+    final isAvailable = await _biometricService.isAvailable();
+
+    print('Biometric Available: $isAvailable');
+
+    if(!mounted) return;
+
+    setState(() {
+      _isBiometricAvailable = isAvailable;
+    });
+  }
+
+  Future<void> _authenticateWithBiometrics() async {
+    setState(() {
+      _isLoading = true;
+      _errrorMessage = null;
+    });
+    try{
+      final isAuthenticated =
+          await _biometricService.authenticate();
+    if(!mounted) return;
+
+    if(isAuthenticated){
+      Navigator.pop(context , true);
+    }
+    }catch (e){
+      if(!mounted) return;
+
+      setState(() {
+        _errrorMessage = 'Biometric authentication failed.';
+      });
+    }finally{
+      if(mounted){
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   final PinService _pinService = PinService();
 
   String? _errrorMessage;
@@ -113,6 +164,19 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                         : Text('Unlock'),
                   ),
                 ),
+                if(_isBiometricAvailable)...[
+                  SizedBox(height: 20,),
+                  Text('OR'),
+                  SizedBox(height: 20,),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _authenticateWithBiometrics,
+                        icon: Icon(Icons.fingerprint),
+                    label: Text('Unlock with Fingerprint'),
+                    ),
+                  )
+                ]
               ],
             ),
           ),
