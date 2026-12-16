@@ -11,85 +11,80 @@ class AppLockGate extends StatefulWidget {
   State<AppLockGate> createState() => _AppLockGateState();
 }
 
-class _AppLockGateState extends State<AppLockGate> {
+class _AppLockGateState extends State<AppLockGate>
+with WidgetsBindingObserver {
   String? _errorMessage;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_){
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+
       _startLockFlow();
     });
   }
 
+  @override
+  void didChangeAppLifeCycleState(AppLifecycleState state){
+    if(state == AppLifecycleState.resumed);
+  }
+
   Future<void> _startLockFlow() async {
-    try{
-      while(mounted){
+    try {
+      while (mounted) {
         final hasPin = await PinService().hasPin();
 
-        if(!mounted) return;
+        if (!mounted) return;
 
         final result = await Navigator.of(context).push<bool>(
           MaterialPageRoute(
-            builder: (_) => hasPin
-                ? PinUnlockScreen()
-                : PinSetupScreen(),
+            builder: (_) => hasPin ? PinUnlockScreen() : PinSetupScreen(),
           ),
         );
         if (!mounted) return;
 
-        if(result == true){
+        if (result == true) {
           Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                  builder: (_) => HomeScreen(),),
-              (route) => false,
+            MaterialPageRoute(builder: (_) => HomeScreen()),
+            (route) => false,
           );
-              return;
-          }
-          }
-          }catch (e){
-            if(!mounted) return;
-
-            setState(() {
-              _errorMessage = 'Unable to check App PIN. Please try again.';
-            });
-          }
+          return;
         }
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = 'Unable to check App PIN. Please try again.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      
       body: Center(
-        child: _errorMessage == null ? CircularProgressIndicator() 
-            :Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_errorMessage!),
-            SizedBox(height: 16,),
-            ElevatedButton(
-                onPressed: (){
-                  setState(() {
-                    _errorMessage = null;
-                  });
-                  _startLockFlow();
-                },
-                child: Text('Retry'),),
-          ],
-        ),
+        child: _errorMessage == null
+            ? CircularProgressIndicator()
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_errorMessage!),
+                  SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _errorMessage = null;
+                      });
+                      _startLockFlow();
+                    },
+                    child: Text('Retry'),
+                  ),
+                ],
+              ),
       ),
     );
   }
-
-
 }
-
-
-
-
-
-
-
-
-

@@ -6,6 +6,7 @@ import 'package:money_tracker/core/services/csv_export_service.dart';
 import 'package:money_tracker/core/services/notification_service.dart';
 import 'package:money_tracker/core/services/pdf_export_service.dart';
 import 'package:money_tracker/features/app_lock/presentation/screens/pin_setup_screen.dart';
+import 'package:money_tracker/features/app_lock/presentation/screens/pin_unlock_screen.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_bloc.dart';
 import 'package:money_tracker/features/transactions/presentation/bloc/transaction_event.dart';
@@ -23,13 +24,43 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  bool _wasInBackground = false;
+  bool _isShowingLock = false;
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-
+    WidgetsBinding.instance.addObserver(this);
     context.read<TransactionBloc>().add(LoadTransactionsEvent());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _wasInBackground = true;
+    }
+    if (state == AppLifecycleState.resumed &&
+        _wasInBackground &&
+        !_isShowingLock) {
+      _wasInBackground = false;
+      _showPinLock();
+    }
+  }
+
+  Future<void> _showPinLock() async {
+    if (!mounted || _isShowingLock) return;
+
+    _isShowingLock = true;
+
+    try {
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => PinUnlockScreen()));
+    } finally {
+      _isShowingLock = false;
+    }
   }
 
   Future<void> _exportTransactions() async {
@@ -99,6 +130,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
