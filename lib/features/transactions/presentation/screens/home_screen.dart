@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_tracker/core/services/csv_export_service.dart';
 import 'package:money_tracker/core/services/notification_service.dart';
 import 'package:money_tracker/core/services/pdf_export_service.dart';
+import 'package:money_tracker/core/services/pin_service.dart';
 import 'package:money_tracker/features/app_lock/presentation/screens/pin_setup_screen.dart';
 import 'package:money_tracker/features/app_lock/presentation/screens/pin_unlock_screen.dart';
 import 'package:money_tracker/features/budget/presentation/screens/budget_screen.dart';
@@ -52,6 +53,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _showPinLock() async {
     if (!mounted || _isShowingLock) return;
+
+    //Check whether App Lock is enabled
+    final isEnabled = await PinService().isAppLockEnabled();
+
+    if(!mounted || !isEnabled) return;
+
+    _isShowingLock = true;
+
+    try{
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+            builder: (_) => PinUnlockScreen(),)
+      );
+    }finally{
+      _isShowingLock = false;
+    }
 
     _isShowingLock = true;
 

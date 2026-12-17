@@ -11,8 +11,7 @@ class AppLockGate extends StatefulWidget {
   State<AppLockGate> createState() => _AppLockGateState();
 }
 
-class _AppLockGateState extends State<AppLockGate>
-with WidgetsBindingObserver {
+class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
   String? _errorMessage;
 
   @override
@@ -21,26 +20,35 @@ with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-
       _startLockFlow();
     });
   }
 
   @override
-  void didChangeAppLifeCycleState(AppLifecycleState state){
-    if(state == AppLifecycleState.resumed);
+  void didChangeAppLifeCycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) ;
   }
 
   Future<void> _startLockFlow() async {
     try {
       while (mounted) {
-        final hasPin = await PinService().hasPin();
+        final pinService = PinService();
+        final hasPin = await pinService.hasPin();
+        final isEnabled = await pinService.isAppLockEnabled();
 
         if (!mounted) return;
 
         final result = await Navigator.of(context).push<bool>(
           MaterialPageRoute(
-            builder: (_) => hasPin ? PinUnlockScreen() : PinSetupScreen(),
+            builder: (_) {
+              if (!hasPin) {
+                return PinSetupScreen();
+              }
+              if (!isEnabled) {
+                return HomeScreen();
+              }
+              return PinUnlockScreen();
+            },
           ),
         );
         if (!mounted) return;
