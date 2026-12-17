@@ -27,7 +27,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
 
     print('Biometric Available: $isAvailable');
 
-    if(!mounted) return;
+    if (!mounted) return;
 
     setState(() {
       _isBiometricAvailable = isAvailable;
@@ -39,22 +39,21 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
       _isLoading = true;
       _errrorMessage = null;
     });
-    try{
-      final isAuthenticated =
-          await _biometricService.authenticate();
-    if(!mounted) return;
+    try {
+      final isAuthenticated = await _biometricService.authenticate();
+      if (!mounted) return;
 
-    if(isAuthenticated){
-      Navigator.pop(context , true);
-    }
-    }catch (e){
-      if(!mounted) return;
+      if (isAuthenticated) {
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (!mounted) return;
 
       setState(() {
         _errrorMessage = 'Biometric authentication failed.';
       });
-    }finally{
-      if(mounted){
+    } finally {
+      if (mounted) {
         setState(() {
           _isLoading = false;
         });
@@ -164,19 +163,21 @@ class _PinUnlockScreenState extends State<PinUnlockScreen> {
                         : Text('Unlock'),
                   ),
                 ),
-                if(_isBiometricAvailable)...[
-                  SizedBox(height: 20,),
+                if (_isBiometricAvailable) ...[
+                  SizedBox(height: 20),
                   Text('OR'),
-                  SizedBox(height: 20,),
+                  SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                        onPressed: _isLoading ? null : _authenticateWithBiometrics,
-                        icon: Icon(Icons.fingerprint),
-                    label: Text('Unlock with Fingerprint'),
+                      onPressed: _isLoading
+                          ? null
+                          : _authenticateWithBiometrics,
+                      icon: Icon(Icons.fingerprint),
+                      label: Text('Unlock with Fingerprint'),
                     ),
-                  )
-                ]
+                  ),
+                ],
               ],
             ),
           ),

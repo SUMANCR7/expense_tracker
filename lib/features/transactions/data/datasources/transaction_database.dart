@@ -39,11 +39,11 @@ Future<Database> _initDatabase() async {
 
       await db.execute('''
       CREATE TABLE budgets(
-      id INTEGER PRIMARY KEY AUTOICREMENR,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
       amount REAL NOT NULL,
       month INTEGER NOT NULL,
       year INTEGER NOT NULL,
-      UNIQUE (month, year)''');
+      UNIQUE (month, year))''');
     },
 
     // Upgrade existing database

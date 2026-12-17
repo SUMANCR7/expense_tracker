@@ -14,7 +14,7 @@ import 'package:money_tracker/features/transactions/presentation/bloc/transactio
 import 'package:money_tracker/features/transactions/presentation/widgets/summary_card.dart';
 import 'package:money_tracker/features/transactions/presentation/widgets/transaction_list_screen.dart';
 import 'package:share_plus/share_plus.dart';
-
+import 'package:money_tracker/features/app_lock/presentation/screens/app_lock_settings_screen.dart';
 import 'add_transaction_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -174,12 +174,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
           // App Lock Setup
           IconButton(
-            tooltip: 'Setup App Lock',
-
+            tooltip: 'App Lock Settings',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => PinSetupScreen()),
+                MaterialPageRoute(builder: (_) => AppLockSettingsScreen()),
               );
             },
             icon: Icon(Icons.lock_outline),
