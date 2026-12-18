@@ -4,12 +4,6 @@ A feature-rich, offline-first personal finance management application built with
 
 ## 📱 Screenshots
 
-<!-- Add your app screenshots inside the screenshots/ folder -->
-
-| Home Screen | Transaction Details |
-|---|---|
-| ![Home Screen](screenshots/home.png) | ![Transaction Details](screenshots/transaction_details.png) |
-
 ![img.png](img.png)
 
 ![img_1.png](img_1.png)
@@ -21,17 +15,6 @@ A feature-rich, offline-first personal finance management application built with
 ![img_4.png](img_4.png)
 
 ![img_5.png](img_5.png)
-
-## 📱 Screenshots
-
-\<p align="center">   \<img src="screenshots/img.png" width="250"/>   \<img src="screenshots/img_1.png" width="250"/>   \<img src="screenshots/img_2.png" width="250"/> \</p>
-
-\<p align="center">   \<img src="screenshots/img_3.png" width="250"/>   \<img src="screenshots/img_4.png" width="250"/>   \<img src="screenshots/img_5.png" width="250"/> \</p>
-
-
-| Budget Management | App Lock |
-|---|---|
-| ![Budget Screen](screenshots/budget.png) | ![App Lock](screenshots/app_lock.png) |
 
 ## ✨ Features
 
