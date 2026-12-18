@@ -10,17 +10,17 @@ A feature-rich, offline-first personal finance management application built with
 |---|---|
 | ![Home Screen](screenshots/home.png) | ![Transaction Details](screenshots/transaction_details.png) |
 
-[//]: # (![img.png]&#40;img.png&#41;)
+![img.png](img.png)
 
-[//]: # (![img_1.png]&#40;img_1.png&#41;)
+![img_1.png](img_1.png)
 
-[//]: # (![img_2.png]&#40;img_2.png&#41;)
+![img_2.png](img_2.png)
 
-[//]: # (![img_3.png]&#40;img_3.png&#41;)
+![img_3.png](img_3.png)
 
-[//]: # (![img_4.png]&#40;img_4.png&#41;)
+![img_4.png](img_4.png)
 
-[//]: # (![img_5.png]&#40;img_5.png&#41;)
+![img_5.png](img_5.png)
 
 ## 📱 Screenshots
 
