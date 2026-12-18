@@ -4,18 +4,14 @@ A feature-rich, offline-first personal finance management application built with
 
 ## 📱 Screenshots
 
+## 📱 Screenshots
 ![img.png](img.png)
-
 ![img_1.png](img_1.png)
-
 ![img_2.png](img_2.png)
-
 ![img_3.png](img_3.png)
-
 ![img_4.png](img_4.png)
-
 ![img_5.png](img_5.png)
-
+![img_6.png](img_6.png)
 ## ✨ Features
 
 - **Transaction Management:** Add, view, edit, and delete income and expense transactions.
