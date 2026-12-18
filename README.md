@@ -3,8 +3,6 @@
 A feature-rich, offline-first personal finance management application built with **Flutter** and **Dart**. It helps users track income and expenses, manage monthly budgets, monitor spending habits, and protect their financial data with app lock functionality.
 
 ## 📱 Screenshots
-
-## 📱 Screenshots
 ![img.png](img.png)
 ![img_1.png](img_1.png)
 ![img_2.png](img_2.png)
